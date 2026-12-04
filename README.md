@@ -1,0 +1,11 @@
+# unslop
+
+Free, open-source AI humanizer. It rewrites AI-sounding text so it reads like a person wrote it. It runs locally, with no paywall and no word limits.
+
+```bash
+python3 -m unslop examples/slop.txt --score            # offline rules only, zero setup
+python3 -m unslop examples/slop.txt --llm --score      # + local llm rewrite (ollama, default model llama3.1)
+cat essay.txt | python3 -m unslop --llm --tone "formal academic"
+```
+
+Any OpenAI-compatible endpoint works. Set `UNSLOP_BASE_URL`, `UNSLOP_MODEL` and `UNSLOP_API_KEY`. `--ppl` adds gpt2 perplexity, which needs `pip install -r requirements.txt`. [docs/how-it-works.md](docs/how-it-works.md) explains how the paid tools work and what this repo does about it.
