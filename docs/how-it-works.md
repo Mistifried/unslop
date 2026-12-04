@@ -18,3 +18,15 @@ None of them is magic. Each one is a paraphraser pointed at whatever detectors m
 **What unslop does**: steps 1 to 4 in the open. `rules.py` and `tells.py` handle the vocab, `rhythm.py` handles burstiness, `llm.py` and `prompt.py` do the rewrite, and `score.py` is the scoring loop. The slop score is a rough heuristic, not a detector. Check the real ones yourself.
 
 Detectors also wrongly flag a lot of human writing, especially from non-native English speakers. That's half the reason this repo exists.
+
+## test log
+
+I tested this on a ~900 word personal essay with GPTZero model 5.0b, Dec 2026.
+
+| version | gptzero |
+|---|---|
+| original | 100% AI generated |
+| offline pass (contractions, sentence splits) | 100% AI generated |
+| formal paraphrase (reword + reorder, lists turned into cause/sequence) | 1% AI, 99% mixed ("AI polished") |
+
+What worked was staying formal, rewording every sentence and reordering clauses. Going casual and choppy didn't work.
