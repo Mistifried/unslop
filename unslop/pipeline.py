@@ -12,7 +12,7 @@ def polish(text, rng):
     return reshape(clean(text, rng), rng)
 
 
-def unslop(text, seed=None, llm=False, passes=2, tone=None, model=None):
+def unslop(text, seed=None, llm=False, passes=2, tone=None, model=None, style="paraphrase"):
     rng = random.Random(seed)
     if not llm:
         return polish(text, rng)
@@ -20,7 +20,7 @@ def unslop(text, seed=None, llm=False, passes=2, tone=None, model=None):
     from .llm import MODEL, rewrite
     best = None
     for _ in range(passes):
-        text = polish(rewrite(text, tone or TONE, model or MODEL), rng)
+        text = polish(rewrite(text, tone or TONE, model or MODEL, style), rng)
         if best is None or report(text)["slop"] < report(best)["slop"]:
             best = text
         if report(best)["slop"] <= TARGET:

@@ -23,12 +23,12 @@ def _post(body):
         return json.load(r)
 
 
-def rewrite(text, tone, model=MODEL):
+def rewrite(text, tone, model=MODEL, style="paraphrase"):
     body = {
         "model": model,
         "temperature": TEMP,
         "messages": [
-            {"role": "system", "content": build(tone)},
+            {"role": "system", "content": build(tone, style)},
             {"role": "user", "content": text},
         ],
     }

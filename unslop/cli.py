@@ -11,6 +11,7 @@ def args():
     p.add_argument("file", nargs="?", help="input file, stdin if left out")
     p.add_argument("--llm", action="store_true", help="do an llm rewrite first (ollama by default)")
     p.add_argument("--model", help="model name for --llm")
+    p.add_argument("--style", default="paraphrase", choices=["paraphrase", "casual"], help="llm rewrite style")
     p.add_argument("--tone", help="e.g. 'formal academic', 'casual blog'")
     p.add_argument("--passes", type=int, default=2, help="max llm rewrite passes")
     p.add_argument("--seed", type=int, help="seed for repeatable output")
@@ -34,7 +35,7 @@ def main():
         return show("score", text, a.ppl)
     if a.score:
         show("before", text, a.ppl)
-    out = unslop(text, seed=a.seed, llm=a.llm, passes=a.passes, tone=a.tone, model=a.model)
+    out = unslop(text, seed=a.seed, llm=a.llm, passes=a.passes, tone=a.tone, model=a.model, style=a.style)
     print(out)
     if a.score:
         show("after ", out, a.ppl)
