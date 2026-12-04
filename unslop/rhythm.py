@@ -1,7 +1,7 @@
 # burstiness pass: models write same-length sentences, people don't
 import re
 
-from .tells import MERGE_STARTERS
+from .tells import MERGE_STARTERS, SUBJECTS
 
 SPLIT_AT = 28      # words, long enough to chop
 MERGE_UNDER = 11   # words, short enough to glue
@@ -23,9 +23,16 @@ def word_count(s):
 def _best_joint(sent):
     mid = len(sent) / 2
     hits = [(abs(m.start() - mid), m) for j in JOINTS for m in re.finditer(re.escape(j), sent)]
+    # only split where a new clause starts, not inside "x, y, and z"
+    hits = [h for h in hits if _next_word(sent, h[1].end()) in SUBJECTS]
     if not hits:
         return None
     return min(hits, key=lambda h: h[0])[1]
+
+
+def _next_word(sent, i):
+    rest = sent[i:].split()
+    return rest[0].lower().strip(",.") if rest else ""
 
 
 def split_long(sent, rng):

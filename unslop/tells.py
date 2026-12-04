@@ -103,3 +103,9 @@ MERGE_STARTERS = {
     "the", "this", "that", "these", "those", "it", "its", "they", "we",
     "you", "there", "he", "she", "some", "most", "many", "a", "an", "our",
 }
+
+# words that usually open a fresh clause, so splitting before them is safe
+SUBJECTS = {
+    "i", "my", "it", "its", "that", "this", "they", "we", "he", "she",
+    "there", "the", "you", "our", "these", "those",
+}

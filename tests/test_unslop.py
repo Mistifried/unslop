@@ -23,8 +23,18 @@ def test_kills_dashes_and_wrappers():
 
 
 def test_splits_long_sentence():
-    s = "word " * 20 + "here, but " + "more " * 15 + "end."
+    s = "word " * 20 + "here, but it " + "more " * 15 + "end."
     assert len(split_long(s, random.Random(1))) == 2
+
+
+def test_no_split_inside_lists():
+    s = "Models are big, which makes them hard to run on drones, sensors, and vehicles where links are weak and calls happen fast in real time."
+    assert split_long(s, random.Random(1)) == [s]
+
+
+def test_dash_before_clause_becomes_period():
+    assert clean("A personal side — I grew up here.", RNG()) == "A personal side. I grew up here."
+    assert clean("It is fast — really fast.", RNG()) == "It's fast, really fast."
 
 
 def test_keeps_line_breaks():

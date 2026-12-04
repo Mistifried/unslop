@@ -1,7 +1,7 @@
 # offline pass: swap tell words, add contractions, kill em dashes
 import re
 
-from .tells import CLOSERS, CONTRACTIONS, OPENERS, SWAPS
+from .tells import CLOSERS, CONTRACTIONS, OPENERS, SUBJECTS, SWAPS
 
 CONTRACT_RATE = 0.8  # not 100%, real people are inconsistent
 
@@ -38,9 +38,16 @@ def contract(text, rng, rate=CONTRACT_RATE):
     return text
 
 
+def _dash(m):
+    # full clause after the dash gets its own sentence, else a comma
+    nxt = m.group(1)
+    if nxt.lower() in SUBJECTS:
+        return ". " + nxt[0].upper() + nxt[1:]
+    return ", " + nxt
+
+
 def kill_dashes(text):
-    text = re.sub(r"\s*—\s*", ", ", text)
-    return re.sub(r"\s+–\s+", ", ", text)
+    return re.sub(r"\s*(?:—|\s–)\s*(\w+)", _dash, text)
 
 
 def strip_wrappers(text):
