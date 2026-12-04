@@ -109,3 +109,9 @@ SUBJECTS = {
     "i", "my", "it", "its", "that", "this", "they", "we", "he", "she",
     "there", "the", "you", "our", "these", "those",
 }
+
+# structure tells: signposts and wrap-up lines detectors key on
+SIGNPOSTS = [
+    r"\bto me, ", r"\boverall, ", r"\bthere (is|'s) also ", r"\bin return, ",
+    r"\b(that|this) (taught|showed) me\b", r"\bthis shows\b", r"\bin short, ",
+]

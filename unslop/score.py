@@ -3,7 +3,7 @@ import re
 import statistics
 
 from .rhythm import sentences, word_count
-from .tells import CONTRACTIONS, SWAPS
+from .tells import CONTRACTIONS, SIGNPOSTS, SWAPS
 
 PPL_MODEL = "gpt2"
 
@@ -19,6 +19,13 @@ def count_hits(text, phrases):
     return sum(len(re.findall(r"\b" + re.escape(p) + r"(?!\w)", text, re.I)) for p in phrases)
 
 
+def structure_hits(text):
+    # signposts plus "a, b, c, and d" style lists
+    signs = sum(len(re.findall(p, text, re.I)) for p in SIGNPOSTS)
+    lists = len(re.findall(r"(\w+[^,.]{0,40}, ){2,}(and|or) ", text))
+    return signs + lists
+
+
 def report(text):
     words = max(len(text.split()), 1)
     per100 = lambda n: round(n * 100 / words, 2)
@@ -29,6 +36,7 @@ def report(text):
         "tells_per_100": per100(count_hits(text, SWAPS)),
         "dashes_per_100": per100(text.count("—")),
         "contractions_per_100": per100(count_hits(text, shorts)),
+        "structure_per_100": per100(structure_hits(text)),
     }
     r["slop"] = slop(r)
     return r
@@ -39,6 +47,7 @@ def slop(r):
     s = min(r["tells_per_100"] * 15, 40)
     s += max(0.0, 0.5 - r["burstiness"]) / 0.5 * 30
     s += min(r["dashes_per_100"] * 10, 15)
+    s += min(r["structure_per_100"] * 12, 30)
     if r["words"] > 80 and r["contractions_per_100"] == 0:
         s += 15
     return round(min(s, 100))

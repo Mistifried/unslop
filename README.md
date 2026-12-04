@@ -9,3 +9,5 @@ cat essay.txt | python3 -m unslop --llm --tone "formal academic"
 ```
 
 Any OpenAI-compatible endpoint works. Set `UNSLOP_BASE_URL`, `UNSLOP_MODEL` and `UNSLOP_API_KEY`. `--ppl` adds gpt2 perplexity, which needs `pip install -r requirements.txt`. [docs/how-it-works.md](docs/how-it-works.md) explains how the paid tools work and what this repo does about it.
+
+Heads up: the offline pass alone doesn't beat GPTZero 5.x. I tested it on a real essay and it still scored 100% AI. Newer detectors judge structure (tidy lists, signposts, summary lines) more than word choice. Use `--llm` with a capable model, and add specific details only you would know.
