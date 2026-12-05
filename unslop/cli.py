@@ -13,7 +13,7 @@ def args():
     p.add_argument("--model", help="model name for --llm")
     p.add_argument("--style", default="paraphrase", choices=["paraphrase", "casual"], help="llm rewrite style")
     p.add_argument("--tone", help="e.g. 'formal academic', 'casual blog'")
-    p.add_argument("--passes", type=int, default=2, help="max llm rewrite passes")
+    p.add_argument("--tries", type=int, default=3, help="llm candidates per paragraph, best one wins")
     p.add_argument("--seed", type=int, help="seed for repeatable output")
     p.add_argument("--score", action="store_true", help="print before/after scores to stderr")
     p.add_argument("--ppl", action="store_true", help="add gpt2 perplexity to scores (needs torch)")
@@ -35,7 +35,7 @@ def main():
         return show("score", text, a.ppl)
     if a.score:
         show("before", text, a.ppl)
-    out = unslop(text, seed=a.seed, llm=a.llm, passes=a.passes, tone=a.tone, model=a.model, style=a.style)
+    out = unslop(text, seed=a.seed, llm=a.llm, tries=a.tries, tone=a.tone, model=a.model, style=a.style)
     print(out)
     if a.score:
         show("after ", out, a.ppl)

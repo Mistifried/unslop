@@ -47,6 +47,55 @@ def test_score_drops_on_sample():
     assert report(unslop(text, seed=1))["slop"] < report(text)["slop"]
 
 
+PAR = "I joined NASA's MUREP program in Summer 2025 and flew drones to collect air quality data for public databases."
+
+
+def test_facts_catch_inventions():
+    from unslop.facts import check
+    assert "added 8" in check(PAR, PAR.replace("I joined", "At eight, I joined"))
+    assert "added U.S" in check(PAR, PAR.replace("NASA's", "the U.S. NASA's"))
+    assert "dropped MUREP" in check(PAR, PAR.replace("MUREP ", ""))
+    assert "dropped 2025" in check(PAR, PAR.replace("2025", "2024").replace("2024", "last year"))
+
+
+def test_facts_allow_rewording():
+    from unslop.facts import check
+    good = "In Summer 2025 I flew drones for NASA's MUREP program, gathering air quality data that went to public databases."
+    assert check(PAR, good) == []
+
+
+def _fake(outs):
+    it = iter(outs)
+    return lambda par: next(it)
+
+
+def test_picks_candidate_that_keeps_facts():
+    from unslop import unslop
+    bad = "When I was eight, I joined NASA's MUREP program in Summer 2025 to fly drones."
+    good = "In Summer 2025 I flew drones for NASA's MUREP program, gathering air quality data that went to public databases."
+    assert unslop(PAR, llm=True, tries=2, seed=1, write=_fake([bad, good])) == good
+
+
+def test_falls_back_when_all_break_facts():
+    from unslop import unslop
+    bad = "When I was eight, I flew drones for NASA in 2025."
+    assert unslop(PAR, llm=True, tries=2, seed=1, write=_fake([bad, bad])) == PAR
+
+
+def test_prefers_real_rewording_over_copy():
+    from unslop import unslop
+    good = "In Summer 2025 I flew drones for NASA's MUREP program, gathering air quality data that went to public databases."
+    assert unslop(PAR, llm=True, tries=2, seed=1, write=_fake([PAR, good])) == good
+
+
+def test_rewrites_each_paragraph_alone():
+    from unslop import unslop
+    seen = []
+    write = lambda par: seen.append(par) or par
+    unslop(PAR + "\n\n" + PAR, llm=True, tries=1, seed=1, write=write)
+    assert seen == [PAR, PAR]
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

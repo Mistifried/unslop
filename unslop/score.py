@@ -3,7 +3,7 @@ import re
 import statistics
 
 from .rhythm import sentences, word_count
-from .tells import CONTRACTIONS, SIGNPOSTS, SWAPS
+from .tells import CONTRACTIONS, OVERWROUGHT, SIGNPOSTS, SWAPS
 
 PPL_MODEL = "gpt2"
 
@@ -33,7 +33,7 @@ def report(text):
     r = {
         "words": words,
         "burstiness": round(burstiness(text), 3),
-        "tells_per_100": per100(count_hits(text, SWAPS)),
+        "tells_per_100": per100(count_hits(text, list(SWAPS) + OVERWROUGHT)),
         "dashes_per_100": per100(text.count("—")),
         "contractions_per_100": per100(count_hits(text, shorts)),
         "structure_per_100": per100(structure_hits(text)),
